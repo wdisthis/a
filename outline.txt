@@ -1,0 +1,73 @@
+m1.py - Data Understanding & Preprocessing
+  1 Import & konfigurasi
+  2 Load dataset
+  3 Lihat/pilih data (head, tail, sample, shape, kolom, iloc, filter)
+  4 Info & statistik (info, dtypes, describe, value_counts)
+  5 Verifikasi kualitas (missing, duplikat, outlier, imbalance)
+
+m2.py - Cleaning, Integration, Reduction, Transformation
+  1 Import & konfigurasi
+  2 Fungsi (impute_random_sample, remove_outlier_iqr, decimal_scaling)
+  3 Missing values (dropna, mean, median, modus, konstanta, end-of-tail, random)
+  4 Outlier (boxplot, IQR)
+  5 Inkonsisten & duplikat (kota, tanggal, drop_duplicates)
+  6 Integration (merge, concat)
+  7 Korelasi (Pearson, covariance, heatmap, pairplot, Chi-Square, mosaic)
+  8 Reduction (PCA, histogram, sampling)
+  9 Transformation (min-max, z-score, decimal scaling)
+
+m3.py - Feature Selection
+  1 Import & konfigurasi
+  2 Filter: Pearson
+  3 Filter: Chi-Square
+  4 Wrapper: load & split
+  5 Wrapper: forward & backward
+  6 Evaluasi akurasi
+
+m4.py - Similarity & Distance
+  1 Import & konfigurasi
+  2 Fungsi (cosine, pearson, euclidean, manhattan)
+  3 Cosine
+  4 Pearson
+  5 Euclidean & Manhattan
+
+m5.py - Decision Tree
+  1 Import & konfigurasi
+  2 Import data (iris seaborn)
+  3 EDA & label encoding
+  4 Split
+  5 Train
+  6 Predict & report
+  7 Confusion matrix
+  8 Plot tree
+
+m6.py - DBSCAN
+  1 Import & konfigurasi
+  2 Fungsi (points_in_circum, plot_clusters)
+  3 Data lingkaran + noise
+  4 DBSCAN default
+  5 K-distance graph
+  6 DBSCAN parameter baru
+  7 (catatan) from scratch & stasiun cuaca tidak ada kode
+
+m7.py - Association Rule (Pertemuan 11)
+  1 Import & konfigurasi
+  2 A: support, confidence, lift
+  3 B: Apriori dari nol
+  4 C: validasi mlxtend
+  5 D: studi kasus toko (bersihkan, basket, aturan, saring)
+  6 E: eksperimen minsup
+
+m8.py - Girvan-Newman
+  1 Import & konfigurasi
+  2 Split pertama (2 komunitas)
+  3 Semua level + modularity terbaik
+
+m9.py - Clustering & Outlier
+  1 Import & konfigurasi
+  2 Load & eksplorasi
+  3 K-Means awal
+  4 LOF + scaling (Pipeline A/B)
+  5 Davies-Bouldin pilih k
+  6 Hierarchical + dendrogram
+  7 DBSCAN (eps awal, k-distance, kandidat eps, eps terbaik)
