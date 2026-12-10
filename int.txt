@@ -1,0 +1,271 @@
+============================================================
+TEMPLATE KALIMAT INTERPRETASI PRAKTIKUM DATA MINING (m1 - m9)
+============================================================
+Cara pakai:
+- Ganti isian dalam [KURUNG SIKU] dengan nilai dari output Anda.
+- Pilih salah satu varian ("A/B/C") sesuai hasil yang muncul.
+- Hapus kalimat yang tidak relevan dengan hasil Anda.
+- Nama dataset, kolom, dan angka SELALU disesuaikan dengan output asli.
+
+
+############################################################
+KALIMAT UMUM (bisa dipakai di semua modul)
+############################################################
+- Berdasarkan output di atas, dapat disimpulkan bahwa [temuan utama].
+- Hasil ini menunjukkan bahwa [pola/hubungan] pada dataset [NAMA_DATASET].
+- Nilai [metrik] sebesar [nilai] mengindikasikan bahwa [makna nilai].
+- Temuan ini mendukung/tidak mendukung dugaan awal bahwa [dugaan].
+- Oleh karena itu, langkah selanjutnya yang disarankan adalah [tindakan].
+- Keterbatasan: hasil ini dipengaruhi oleh [ukuran data/parameter/random_state] sehingga perlu diuji ulang pada data lain.
+
+
+############################################################
+m1 - DATA UNDERSTANDING & PREPROCESSING
+############################################################
+
+[1.1 head / tail / sample]
+- Lima baris pertama menunjukkan bahwa dataset [NAMA_DATASET] memiliki kolom [daftar kolom] dengan contoh nilai [contoh nilai].
+- Tampilan baris acak (sample) memperlihatkan variasi nilai yang [bervariasi/seragam], sehingga data terlihat [wajar/perlu diperiksa lebih lanjut].
+
+[1.2 shape / seleksi data / filter]
+- Dataset terdiri dari [N] baris (observasi) dan [M] kolom (atribut).
+- Setelah difilter dengan kondisi [KOLOM] > [NILAI], tersisa [n] baris atau [persen]% dari seluruh data, artinya [interpretasi proporsi kelompok tersebut].
+
+[1.3 info / dtypes]
+- Seluruh kolom bertipe [int64/float64/object]; kolom [KOLOM] bertipe [tipe] sehingga [sudah sesuai / perlu diubah ke tipe ...].
+- Jumlah non-null pada setiap kolom [sama dengan jumlah baris / berbeda], yang menandakan [tidak ada / terdapat] nilai hilang.
+
+[1.4 describe]
+- Kolom [KOLOM] memiliki rata-rata [mean], median [50%], dan simpangan baku [std]; rentang nilainya [min] sampai [max].
+- Rata-rata yang [mendekati / jauh dari] median menunjukkan distribusi yang [relatif simetris / condong ke kanan / condong ke kiri].
+- Nilai minimum [0] pada kolom [KOLOM] tidak masuk akal secara domain (mis. [alasan]), sehingga kemungkinan merupakan missing value yang tersamarkan.
+
+[1.5 value_counts]
+- Nilai [NILAI] adalah yang paling sering muncul pada atribut [KOLOM] ([jumlah] kali), menandakan [interpretasi].
+
+[1.6 missing values]
+- Tidak ditemukan nilai hilang pada seluruh kolom, sehingga data siap diproses tanpa imputasi.
+- Kolom [KOLOM] memiliki [n] nilai hilang ([persen]%), sehingga perlu ditangani dengan [dihapus/imputasi].
+
+[1.7 duplikat]
+- Ditemukan [n] baris duplikat / tidak ditemukan baris duplikat; [baris duplikat perlu dihapus agar tidak membiaskan analisis / data sudah bersih dari duplikat].
+
+[1.8 korelasi (heatmap) dan outlier (boxplot)]
+- Heatmap menunjukkan korelasi tertinggi antara [KOLOM_A] dan [KOLOM_B] sebesar [r], yang tergolong [lemah/sedang/kuat] dan [positif/negatif].
+- Boxplot [KOLOM] memperlihatkan [n] titik di luar whisker, yang mengindikasikan adanya outlier pada nilai [tinggi/rendah].
+
+[1.9 data tidak berimbang]
+- Kelas [A] berjumlah [n_A] ([persen_A]%) dan kelas [B] berjumlah [n_B] ([persen_B]%), sehingga data [relatif seimbang / tidak seimbang].
+- Ketidakseimbangan ini berpotensi membuat model cenderung memprediksi kelas mayoritas sehingga perlu [resampling / pembobotan kelas / metrik selain akurasi].
+
+
+############################################################
+m2 - CLEANING, INTEGRATION, REDUCTION, TRANSFORMATION
+############################################################
+
+[2.1 missing values dan imputasi]
+- Terdapat [n] nilai hilang pada kolom [KOLOM]; penghapusan baris (dropna) mengurangi data dari [N_awal] menjadi [N_akhir] baris sehingga [informasi berkurang].
+- Imputasi mean mengisi nilai hilang dengan [nilai], tetapi sensitif terhadap outlier (mis. nilai 200 pada Umur menaikkan rata-rata).
+- Imputasi median lebih tahan terhadap outlier sehingga nilai pengisi ([nilai]) lebih representatif daripada mean ([nilai_mean]).
+- Imputasi modus cocok untuk data kategorik/diskrit; nilai pengisi yang dipakai adalah [nilai].
+- Imputasi konstanta bersifat sembarang sehingga dapat membiaskan distribusi; hanya layak jika ada alasan domain.
+- Imputasi end-of-tail mengisi dengan nilai ekstrem (mean ± 3 std) agar data yang hilang dapat dibedakan, namun dapat menciptakan pencilan buatan.
+- Imputasi random sample mempertahankan distribusi asal, tetapi hasilnya berubah setiap dijalankan jika seed tidak ditetapkan.
+
+[2.2 outlier (boxplot dan IQR)]
+- Boxplot menunjukkan titik [nilai] pada [KOLOM] berada di luar batas [Q1 - 1,5*IQR, Q3 + 1,5*IQR] = [[batas_bawah], [batas_atas]], sehingga dikategorikan outlier.
+- Setelah penghapusan outlier dengan IQR, jumlah baris berkurang dari [N_awal] menjadi [N_akhir]; nilai ekstrem [nilai] telah dibuang.
+
+[2.3 data tidak konsisten dan duplikat]
+- Variasi penulisan ([contoh: Jakarta, jakarta, JKT]) berhasil diseragamkan menjadi [nilai standar] melalui lowercase dan mapping.
+- Format tanggal yang berbeda berhasil dikonversi ke satu format datetime; nilai yang gagal diparsing menjadi NaT sehingga perlu diperiksa.
+- Ditemukan [n] baris duplikat dan setelah drop_duplicates tersisa [m] baris unik.
+
+[2.4 integrasi data]
+- Penggabungan (merge) memakai kunci [ID] dengan jenis [inner/left/right/outer] menghasilkan [n] baris; baris yang kuncinya tidak ada pada salah satu tabel [dibuang/diisi NaN].
+- Concatenate menambah [n] baris baru sehingga total menjadi [m] baris dengan kolom yang sama.
+
+[2.5 analisis korelasi]
+- Korelasi Pearson antara [A] dan [B] sebesar [r], artinya hubungan linear [kuat/sedang/lemah] dan [positif/negatif]: ketika [A] naik, [B] cenderung [naik/turun].
+- Nilai kovarians [cov] bertanda [positif/negatif] menunjukkan arah hubungan, tetapi besarnya bergantung pada skala sehingga tidak dibandingkan langsung.
+- Pairplot memperlihatkan pola [linear/tidak linear/menyebar] antarvariabel.
+- Uji Chi-Square antara [VAR1] dan [VAR2] menghasilkan chi2 = [nilai], dof = [dof], p-value = [p].
+  Varian A (p < alpha): Karena p-value < [alpha], H0 ditolak; terdapat hubungan yang signifikan antara [VAR1] dan [VAR2].
+  Varian B (p >= alpha): Karena p-value >= [alpha], H0 gagal ditolak; tidak cukup bukti adanya hubungan antara [VAR1] dan [VAR2].
+- Mosaic plot memperlihatkan proporsi [kategori] yang [berbeda/mirip] antarkelompok [VAR1], sejalan dengan hasil uji Chi-Square.
+
+[2.6 data reduction]
+- PCA dengan [k] komponen mereduksi [d] atribut menjadi [k] komponen; scatter plot hasilnya menunjukkan sebaran data pada ruang baru yang lebih ringkas.
+- (Jika explained_variance_ratio_ ditampilkan) Komponen 1 menjelaskan [persen]% variansi dan komponen 2 [persen]%, total [persen]% informasi dipertahankan.
+- Histogram atribut [KOLOM] berbentuk [lonceng/miring/multimodal] sehingga distribusinya [mendekati normal / tidak normal].
+- Sampling [frac]% menghasilkan [n] baris dari [N] baris; with replacement dapat memuat baris yang sama lebih dari sekali, sedangkan without replacement tidak.
+
+[2.7 transformasi / normalisasi]
+- Min-Max mengubah nilai ke rentang [0,1]; nilai terkecil menjadi 0 dan terbesar menjadi 1, dengan jarak relatif antarnilai tetap terjaga.
+- Z-Score menghasilkan rata-rata sekitar 0 dan simpangan baku 1; nilai [|z| > 3] dapat dianggap ekstrem.
+- Hasil manual dan scikit-learn [sama/berbeda sedikit]; perbedaan muncul karena pandas std() memakai ddof=1 sedangkan StandardScaler memakai ddof=0.
+- Decimal scaling membagi dengan 10^j sehingga seluruh nilai berada di bawah 1 (j = [j]).
+
+
+############################################################
+m3 - FEATURE SELECTION
+############################################################
+
+[3.1 filter: korelasi Pearson]
+- Korelasi fitur terhadap [TARGET]: [fitur_1] = [r1], [fitur_2] = [r2], [fitur_3] = [r3].
+- Dengan ambang |r| > [threshold], fitur terpilih adalah [daftar fitur] karena memiliki hubungan linear yang kuat terhadap target.
+- Fitur [fitur_x] dibuang karena |r| = [r] di bawah ambang sehingga dianggap kurang informatif.
+- Catatan: fitur yang sangat berkorelasi satu sama lain (mis. Tinggi dan Berat) berpotensi redundan (multikolinearitas).
+
+[3.2 filter: Chi-Square]
+- Fitur dengan skor Chi-Square tertinggi adalah [fitur] ([skor]), yang berarti paling bergantung pada target [TARGET].
+- Fitur [daftar] signifikan (p-value < [alpha]) sehingga dipertahankan; fitur [daftar] tidak signifikan (p >= [alpha]) sehingga dapat dibuang.
+- Catatan: pada data contoh yang kecil, hasil bisa terlalu sempurna/tidak stabil; interpretasi sebaiknya hati-hati.
+
+[3.3 wrapper: forward dan backward]
+- Forward selection memilih fitur [daftar fitur] dengan menambah fitur satu per satu yang paling meningkatkan kinerja model.
+- Backward elimination mempertahankan fitur [daftar fitur] dengan membuang fitur yang paling tidak berkontribusi secara bertahap.
+- Kedua metode menghasilkan fitur terpilih yang [sama / berbeda]; perbedaan terjadi karena arah pencarian yang berlainan.
+
+[3.4 evaluasi akurasi]
+- Akurasi dengan fitur hasil forward = [acc_f] dan backward = [acc_b] pada data uji (rasio [70:30]).
+- Metode [forward/backward] memberi akurasi lebih tinggi sebesar [selisih], sehingga subset fiturnya lebih baik untuk Logistic Regression pada dataset ini.
+- Akurasi yang hampir sama dengan jumlah fitur lebih sedikit menandakan seleksi fitur berhasil menyederhanakan model tanpa menurunkan kinerja.
+
+
+############################################################
+m4 - SIMILARITY & DISTANCE
+############################################################
+
+- Cosine similarity antara [P1] dan [P2] = [nilai]. Nilai mendekati 1 berarti arah vektor sangat mirip; mendekati 0 berarti hampir tidak berkaitan.
+- Catatan: cosine mengukur kesamaan arah, bukan besaran, sehingga dua objek dengan ukuran berbeda tetap bisa sangat mirip.
+- Korelasi Pearson antara [P1] dan [P2] = [nilai], berarti pola variasi kedua objek [searah/berlawanan arah/tidak berhubungan] (rentang -1 sampai 1).
+- Jarak Euclidean antara [P3] dan [P4] = [nilai]; semakin kecil nilainya, semakin mirip kedua objek. Kontribusi terbesar berasal dari atribut [ATRIBUT] karena selisihnya paling besar ([selisih]).
+- Jarak Manhattan antara [P4] dan [P5] = [nilai], yaitu total selisih absolut seluruh atribut; nilainya [lebih besar/sama] dibanding Euclidean karena tidak mengkuadratkan selisih.
+- Atribut berskala besar (mis. TB dalam cm) cenderung mendominasi jarak; sebaiknya dilakukan normalisasi sebelum perhitungan jarak.
+- Pasangan paling mirip adalah [PX dan PY] (jarak terkecil [nilai]) dan paling berbeda adalah [PA dan PB] (jarak terbesar [nilai]).
+
+
+############################################################
+m5 - DECISION TREE (KLASIFIKASI)
+############################################################
+
+[5.1 EDA]
+- Dataset memiliki [N] sampel, [M] fitur, dan [K] kelas ([daftar kelas]); tidak ada nilai hilang.
+- Pairplot menunjukkan kelas [A] terpisah jelas dari kelas lain, sedangkan kelas [B] dan [C] saling tumpang tindih sehingga lebih sulit dibedakan.
+- Korelasi tertinggi terdapat antara [fitur_1] dan [fitur_2] ([r]).
+
+[5.2 split dan training]
+- Data dibagi [80:20] menjadi [n_train] data latih dan [n_test] data uji dengan random_state = [42].
+
+[5.3 classification report]
+- Akurasi model sebesar [acc] pada data uji.
+- Kelas [A] memiliki precision [p], recall [r], dan f1-score [f]; nilai [tinggi/rendah] artinya model [andal/kurang andal] mengenali kelas tersebut.
+- Precision menunjukkan ketepatan prediksi positif, recall menunjukkan kemampuan menemukan seluruh data positif, dan f1-score adalah rata-rata harmoniknya.
+
+[5.4 confusion matrix]
+- Sebagian besar prediksi berada pada diagonal utama sehingga model mengklasifikasikan dengan benar [n] dari [N_test] data uji.
+- Kesalahan prediksi terjadi pada [n] data kelas [A] yang diprediksi sebagai kelas [B], konsisten dengan tumpang tindih kedua kelas pada pairplot.
+
+[5.5 visualisasi pohon]
+- Akar pohon memakai fitur [fitur] dengan ambang [nilai], berarti fitur tersebut paling baik memisahkan kelas pada tahap pertama.
+- Node daun dengan gini = 0 berarti seluruh sampel di dalamnya berasal dari satu kelas (murni).
+- Pohon memiliki kedalaman [d] dan [n] daun; tanpa pembatasan parameter, pohon berpotensi overfitting sehingga perlu max_depth / min_samples_leaf bila akurasi data latih jauh melebihi data uji.
+
+
+############################################################
+m6 - DBSCAN (DENSITY-BASED CLUSTERING)
+############################################################
+
+- Dataset terdiri dari tiga lingkaran konsentris ditambah titik noise acak; bentuk non-konveks ini sulit ditangani K-Means tetapi cocok untuk DBSCAN.
+- DBSCAN dengan parameter default (eps = 0,5; min_samples = 5) menganggap hampir seluruh titik sebagai noise (label -1) karena eps terlalu kecil dibanding skala data.
+- Grafik k-distance menunjukkan lonjakan (titik siku) pada jarak sekitar [nilai], sehingga dipilih eps = [EPS] dan min_samples = [MIN_SAMPLES].
+- Dengan eps = [EPS] dan min_samples = [MIN_SAMPLES], DBSCAN menemukan [k] klaster dan [n] titik noise (label -1).
+- Ukuran masing-masing klaster: [label 0 = n0, label 1 = n1, label 2 = n2].
+- Visualisasi memperlihatkan setiap lingkaran terdeteksi sebagai satu klaster dan titik acak di luar lingkaran ditandai sebagai noise.
+- eps yang terlalu kecil menghasilkan banyak noise, sedangkan eps yang terlalu besar menggabungkan klaster yang seharusnya terpisah.
+
+
+############################################################
+m7 - ASSOCIATION RULE MINING
+############################################################
+
+[7.1 support, confidence, lift]
+- Aturan {[X]} => {[Y]} memiliki support = [s] (muncul pada [n] dari [N] transaksi).
+- Confidence = [c], artinya dari semua transaksi yang memuat [X], sebesar [c*100]% juga memuat [Y].
+- Lift = [l].
+  Varian A (lift > 1): Terdapat asosiasi positif; [X] dan [Y] lebih sering dibeli bersama daripada kebetulan.
+  Varian B (lift = 1): [X] dan [Y] saling independen.
+  Varian C (lift < 1): Terdapat asosiasi negatif; pembelian [X] cenderung mengurangi peluang pembelian [Y].
+
+[7.2 Apriori manual]
+- Dengan minimum support count = [n], ditemukan [F] frequent itemset (L1 = [a], L2 = [b], L3 = [c]).
+- Pada tiap level, jumlah kandidat berkurang karena tahap prune membuang kandidat yang memiliki subset tidak frequent (properti anti-monotone).
+- Dengan minimum confidence [persen]%, dihasilkan [R] aturan; aturan terkuat adalah {[A]} => {[B]} dengan confidence [c] dan lift [l].
+
+[7.3 validasi mlxtend]
+- Jumlah aturan mlxtend ([R1]) sama dengan implementasi manual ([R2]) dan himpunan aturannya identik, sehingga implementasi manual terbukti benar.
+
+[7.4 studi kasus toko]
+- Data mentah berisi [n] baris dan [m] invoice; setelah pembersihan (rapikan penulisan, buang retur, buang duplikat) tersisa [n2] baris dan [m2] invoice.
+- Rata-rata satu keranjang berisi [x] item (min [a], maks [b]).
+- Item terpopuler adalah [item] dengan support [s] (dibeli pada [persen]% transaksi).
+- Dengan minsup [persen]% dan minconf [persen]%, ditemukan [n] aturan.
+- Aturan menuju [Air Mineral] memiliki confidence tinggi namun lift mendekati 1, artinya tingginya confidence hanya karena item tersebut sangat populer, bukan karena adanya keterkaitan sebenarnya.
+- Setelah disaring (lift >= [1,2], antecedent <= [1], item populer dibuang), tersisa [n] aturan bermakna, misalnya {[A]} => {[B]} dengan lift [l]: pelanggan yang membeli [A] [l] kali lebih mungkin membeli [B].
+- Rekomendasi bisnis: letakkan [A] dan [B] berdekatan atau tawarkan paket bundling.
+- Scatter plot support vs confidence menunjukkan aturan dengan lift tinggi (warna lebih terang/gelap) umumnya berada pada [support rendah/tinggi].
+
+[7.5 eksperimen minsup]
+- Semakin kecil minsup, semakin banyak frequent itemset: dari [n1] pada minsup [10]% menjadi [n2] pada minsup [1]%.
+- Apriori dan FP-Growth menghasilkan himpunan itemset yang identik (identik = True), tetapi waktu eksekusi FP-Growth [lebih cepat/lebih lambat] ([t_fp] detik vs [t_ap] detik), terutama pada minsup kecil.
+- minsup yang terlalu tinggi melewatkan pola menarik, sedangkan yang terlalu rendah menghasilkan terlalu banyak aturan yang sulit diinterpretasi.
+
+
+############################################################
+m8 - GIRVAN-NEWMAN (DETEKSI KOMUNITAS)
+############################################################
+
+- Pembagian pertama Girvan-Newman membagi graf [NAMA_GRAF] menjadi dua komunitas berukuran [n1] dan [n2] node melalui penghapusan sisi dengan edge betweenness tertinggi secara berulang.
+- Komunitas 1 beranggotakan [daftar node] dan komunitas 2 beranggotakan [daftar node].
+- Modularity tertinggi sebesar [Q] dicapai pada level ke-[L] dengan [k] komunitas, sehingga partisi tersebut dipilih sebagai yang terbaik.
+- Nilai modularity [> 0,3] menandakan struktur komunitas yang cukup jelas (kepadatan sisi dalam komunitas jauh lebih tinggi dibanding antarkomunitas); nilai mendekati 0 menandakan struktur komunitas lemah.
+- Modularity cenderung naik lalu turun saat jumlah komunitas bertambah, karena pemecahan berlebihan memutus komunitas yang sebenarnya utuh.
+- (Karate Club) Pembagian dua komunitas sesuai dengan perpecahan klub yang terjadi pada kenyataan, dengan node [0] (instruktur) dan [33] (administrator) sebagai pusat tiap kelompok.
+- Kelemahan: Girvan-Newman berkomputasi berat (sekitar O(m^2 n)) sehingga kurang cocok untuk graf besar.
+
+
+############################################################
+m9 - CLUSTERING & OUTLIER DETECTION
+############################################################
+
+[9.1 eksplorasi dan K-Means awal]
+- Data berisi [N] baris dan [M] fitur ([daftar]); missing value = [n], duplikat = [n].
+- K-Means (k = [3]) pada data mentah menghasilkan klaster berukuran [a, b, c] dengan centroid [nilai]; klaster [x] tampak terpisah jelas pada plot [FITUR_X] vs [FITUR_Y].
+- Karena K-Means tanpa random_state, hasil dapat berbeda antarpenjalanan.
+
+[9.2 LOF dan skala (Pipeline A vs B)]
+- LOF (n_neighbors = [10]) menandai [5] titik dengan skor negative_outlier_factor paling kecil sebagai outlier, yaitu indeks [daftar]; semakin negatif skornya, semakin outlier.
+- Pipeline A (scale -> deteksi -> filter) dan Pipeline B (deteksi -> filter -> scale) menghasilkan outlier yang [sama/berbeda] ([n] titik berbeda).
+- Perbedaan terjadi karena LOF berbasis jarak sehingga sensitif terhadap skala fitur; fitur berskala besar mendominasi jarak jika tidak dinormalisasi lebih dulu.
+- Ukuran klaster Pipeline A [a, b, c] dan Pipeline B [a, b, c], dengan centroid yang [mirip/berbeda]; urutan [A/B] dipilih karena [alasan].
+
+[9.3 Davies-Bouldin]
+- Indeks Davies-Bouldin terendah sebesar [nilai] dicapai pada k = [best_k], sehingga k tersebut dipilih sebagai jumlah klaster paling optimal (klaster paling kompak dan terpisah).
+- Nilai DB pada k = [x] sebesar [nilai], lebih tinggi karena klaster [saling tumpang tindih / terlalu terpecah].
+- Catatan: jika best_k berbeda dari jumlah kelas sebenarnya (mis. 2 vs 3), hal ini terjadi karena dua kelompok saling berdekatan sehingga dianggap satu klaster.
+
+[9.4 hierarchical clustering]
+- Single linkage menghasilkan ukuran klaster [a, b, c] dan cenderung membentuk klaster memanjang (efek chaining) dengan satu klaster sangat besar.
+- Complete linkage menghasilkan klaster [a, b, c] yang lebih kompak dan seimbang.
+- Average linkage menghasilkan klaster [a, b, c], berada di antara single dan complete.
+- Dendrogram: lompatan jarak (garis vertikal terpanjang) terjadi pada tinggi [nilai]; pemotongan di sana menghasilkan [k] klaster.
+- Metode [linkage] paling sesuai karena [alasan: klaster seimbang / sesuai struktur data].
+
+[9.5 DBSCAN]
+- Dengan eps = [1,0] pada data ternormalisasi [0,1], seluruh titik tergabung menjadi [1] klaster dan [0] noise karena eps terlalu besar.
+- Grafik k-distance menunjukkan titik siku pada jarak sekitar [nilai], sehingga eps yang dicoba berada di sekitar nilai tersebut.
+- Percobaan eps: [0,05 -> k klaster, n noise], [0,10 -> ...], [0,15 -> ...]. Semakin besar eps, jumlah noise [menurun] dan klaster [bergabung].
+- eps = [0,15] dipilih karena menghasilkan [2] klaster dengan [n] noise, yang paling sesuai struktur data.
+- Berbeda dengan K-Means, DBSCAN tidak memerlukan jumlah klaster di awal dan mampu menandai noise, namun sensitif terhadap pemilihan eps dan min_samples.
+- Perbandingan: K-Means menghasilkan [k] klaster berbentuk bulat, hierarchical [k] klaster dengan struktur bertingkat, dan DBSCAN [k] klaster + noise; metode [X] paling sesuai karena [alasan].
